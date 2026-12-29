@@ -117,6 +117,26 @@
         "line": "액츠 퍼펙트 딥클린 액상세제 프레시 민트향 본품, 3.3L, 4개",
         "price_when_added": 25970
       }
+    },
+    {
+      "id": "fanta-orange-300-24",
+      "no": 7,
+      "from_short": true,
+      "title": "코카콜라 환타 오렌지 300ml 24개",
+      "verdict": "buy",
+      "price": "13,440원",
+      "unit_label": "1병당",
+      "unit_price": "560원",
+      "compare": "같은 환타를 12병 묶음으로 사면 1병에 950원, 다른 쇼핑몰의 24병 묶음은 1병에 808원부터예요. 1.5L 큰 병은 같은 양에 300원쯤이에요.",
+      "reason": "작은 병 묶음 가운데서는 싼 값이에요. 와우 회원 가격이고, 더 싼 큰 병도 있어요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jR6rqqwp6O",
+      "image": "img/007.jpg",
+      "watch": {
+        "keyword": "코카콜라 환타 오렌지 300ml 24개",
+        "line": "코카콜라 환타 오렌지, 300ml, 24개",
+        "price_when_added": 13440
+      }
     }
   ]
 }
