@@ -177,7 +177,7 @@ def _tag(deal, lead, preview):
 <p class="no">{deal['no']}번</p>
 <h3>{_text(deal['title'])}</h3>
 <p class="price">{_price(deal['price'])}</p>
-<dl class="unit"><dt>단위가격</dt><dd>{_text(deal['unit_price'])}</dd></dl>
+<dl class="unit"><dt>{_text(deal.get('unit_label') or '단위가격')}</dt><dd>{_text(deal['unit_price'])}</dd></dl>
 <p class="compare">{_text(deal['compare'])}</p>
 <p class="reason">{_text(deal['reason'])}</p>
 {embed}

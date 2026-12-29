@@ -18,6 +18,65 @@
         "line": "블루무역 배수구 거름망, 500개입, 1세트",
         "price_when_added": 3500
       }
+    },
+    {
+      "id": "mostpick-nitrile-gloves-2",
+      "no": 2,
+      "from_short": true,
+      "title": "모스트픽 끈질긴 니트릴 고무장갑 2개 (화이트, 중 M)",
+      "verdict": "buy",
+      "price": "7,500원",
+      "unit_price": "1켤레당 3,750원",
+      "compare": "같은 장갑은 낱개로 사면 6,000원, 다른 판매처는 1켤레에 5,950원이에요. 다른 브랜드 니트릴 장갑은 1켤레 1,745원부터 있어요.",
+      "reason": "이 장갑을 쓰던 분에게는 싼 값이에요. 더 싼 다른 브랜드도 있어요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jRYPV0kek0",
+      "image": "img/002.jpg",
+      "watch": {
+        "keyword": "모스트픽 끈질긴 니트릴 고무장갑",
+        "line": "모스트픽 끈질긴 니트릴 고무장갑, 화이트, 중(M), 2개",
+        "price_when_added": 7500
+      }
+    },
+    {
+      "id": "yale-think-pack-45l-gray",
+      "no": 3,
+      "from_short": true,
+      "title": "YALE THINK PACK 백팩 45L (그레이)",
+      "verdict": "buy",
+      "price": "69,300원",
+      "unit_label": "정가보다",
+      "unit_price": "29,700원 싸요",
+      "compare": "같은 가방을 파는 다른 판매처 9곳은 94,480원부터예요. 쿠팡에 표시된 정가는 99,000원이에요.",
+      "reason": "같은 가방을 파는 10곳 가운데 지금 가장 싼 값이에요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jRY8oz7MES",
+      "image": "img/003.jpg",
+      "watch": {
+        "keyword": "YALE THINK PACK 백팩 45L",
+        "line": "YALE THINK PACK 백팩 45L, Gray",
+        "price_when_added": 69300
+      }
+    },
+    {
+      "id": "belkin-wiz023-3in1-stand",
+      "no": 4,
+      "from_short": true,
+      "title": "벨킨 부스트업 프로 3in1 무선 충전 스탠드 15W (WIZ023, 화이트)",
+      "verdict": "buy",
+      "price": "78,330원",
+      "unit_label": "다른 판매처보다",
+      "unit_price": "40,670원 싸요",
+      "compare": "같은 상품의 다른 판매처는 119,000원이에요. 벨킨의 다른 3in1 충전기는 97,000원, 138,000원이고, 60,320원짜리 벨킨 25W 충전 독도 있어요.",
+      "reason": "이 모델로는 지금 가장 싼 판매처예요. 와우 회원 가격이고, 더 싼 벨킨 충전 독도 있어요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jRZynK1FDg",
+      "image": "img/004.jpg",
+      "watch": {
+        "keyword": "벨킨 부스트업 프로 Qi2 15W 3in1 WIZ023kr",
+        "line": "벨킨 부스트업 프로 Qi2 15W 3in1 마그네틱 무선 충전 스탠드 WIZ023kr",
+        "price_when_added": 78330
+      }
     }
   ]
 }

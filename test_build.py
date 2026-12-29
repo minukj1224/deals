@@ -317,6 +317,25 @@ class LocalPhotoTest(unittest.TestCase):
             build.check_photos(build.prepare_deals([deal(image="img/d1.jpg", ended=True)], TODAY), Path(tmp))
 
 
+class UnitLabelTest(unittest.TestCase):
+    """개당 가격이 없는 상품(가방, 충전기)은 "단위가격" 대신 다른 이름표를 쓴다."""
+
+    def page(self, deals=()):
+        return build.render(SITE, build.prepare_deals(list(deals), TODAY), TODAY, False)
+
+    def test_label_defaults_to_unit_price(self):
+        self.assertIn("<dt>단위가격</dt>", self.page([deal()]))
+
+    def test_given_label_replaces_the_unit_price_heading(self):
+        page = self.page([deal(unit_label="정가보다", unit_price="29,700원 싸요")])
+        self.assertIn("<dt>정가보다</dt><dd>29,700원 싸요</dd>", page)
+        self.assertNotIn("<dt>단위가격</dt>", page)
+
+    def test_label_markup_is_shown_as_text(self):
+        page = self.page([deal(unit_label="<b>정가</b>")])
+        self.assertNotIn("<b>정가</b>", page)
+
+
 class KoreanDateTest(unittest.TestCase):
     def test_date_is_written_as_month_and_day(self):
         self.assertEqual(build.korean_date(dt.date(2027, 1, 4)), "1월 4일")
