@@ -2,6 +2,7 @@
 
 import datetime as dt
 import unittest
+from pathlib import Path
 
 import build
 
@@ -259,6 +260,61 @@ class PageTest(unittest.TestCase):
         site = dict(SITE, banner='<script src="https://example.org/x.js"></script>')
         with self.assertRaises(build.BuildError):
             self.page(site=site)
+
+
+class LocalPhotoTest(unittest.TestCase):
+    """쿠팡 사진 코드 대신 저장소 docs/img 에 둔 상품 사진을 쓰는 경우."""
+
+    def page(self, deals=(), preview=False):
+        return build.render(SITE, build.prepare_deals(list(deals), TODAY), TODAY, preview)
+
+    def test_local_photo_is_shown_with_the_product_name(self):
+        page = self.page([deal(image="img/d1.jpg")])
+        self.assertIn('<img src="img/d1.jpg" alt="물티슈 100매 10팩"', page)
+
+    def test_local_photo_links_to_the_deal_as_a_sponsored_link(self):
+        page = self.page([deal(image="img/d1.jpg")])
+        self.assertIn('<a class="photo" href="https://link.coupang.com/a/abc" target="_blank" rel="sponsored noopener"', page)
+
+    def test_local_photo_replaces_the_embed_code(self):
+        code = '<iframe src="https://coupa.ng/abc" width="120" height="240"></iframe>'
+        page = self.page([deal(image="img/d1.jpg", embed=code)])
+        self.assertNotIn("<iframe", page)
+
+    def test_photo_must_be_a_picture_inside_the_img_folder(self):
+        for bad in ("../secret.jpg", "https://example.com/a.jpg", "img/../a.jpg", "img/a.gif", "img/a b.jpg", "a.jpg"):
+            with self.assertRaises(build.BuildError) as ctx:
+                build.prepare_deals([deal(image=bad)], TODAY)
+            self.assertIn("image", str(ctx.exception))
+            self.assertIn("d1", str(ctx.exception))
+
+    def test_preview_shows_a_placeholder_instead_of_the_photo(self):
+        page = self.page([deal(image="img/d1.jpg")], preview=True)
+        self.assertNotIn("img/d1.jpg", page)
+
+    def test_ended_deal_does_not_show_its_photo(self):
+        page = self.page([deal(image="img/d1.jpg", ended=True)])
+        self.assertNotIn("img/d1.jpg", page)
+
+    def test_missing_photo_file_is_reported(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            deals = build.prepare_deals([deal(image="img/d1.jpg")], TODAY)
+            with self.assertRaises(build.BuildError) as ctx:
+                build.check_photos(deals, Path(tmp))
+            self.assertIn("img/d1.jpg", str(ctx.exception))
+
+    def test_photo_file_that_exists_passes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "img").mkdir()
+            (Path(tmp) / "img" / "d1.jpg").write_bytes(b"x")
+            build.check_photos(build.prepare_deals([deal(image="img/d1.jpg")], TODAY), Path(tmp))
+
+    def test_photo_of_an_ended_deal_is_not_needed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            build.check_photos(build.prepare_deals([deal(image="img/d1.jpg", ended=True)], TODAY), Path(tmp))
 
 
 class KoreanDateTest(unittest.TestCase):

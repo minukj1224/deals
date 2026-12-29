@@ -30,6 +30,7 @@ STAMPS = {
 }
 ENDED_SHOWN = 20
 EMBED_TAGS = {"a", "img", "iframe", "script", "div", "span", "p", "br"}
+PHOTO_PATH = re.compile(r"img/[\w\-]+\.(jpg|jpeg|png)")
 BANNER_CALL = re.compile(r"new PartnersCoupang\.G\(\{[^<>()]*\}\);?")
 
 
@@ -111,6 +112,8 @@ def prepare_deals(raw, today):
                 check_embed(item["embed"])
             except BuildError as problem:
                 raise BuildError(f"{deal_id}: {problem}") from None
+        if item.get("image") and not PHOTO_PATH.fullmatch(str(item["image"])):
+            raise BuildError(f"{deal_id}: image는 docs/img 폴더의 jpg나 png 파일이어야 해요(예: img/002.jpg).")
         deal = dict(item)
         deal["checked_date"] = _date(item["checked"], "checked", deal_id)
         deal["ends_date"] = _date(item["ends"], "ends", deal_id) if item.get("ends") else None
@@ -118,6 +121,13 @@ def prepare_deals(raw, today):
         kept.append(deal)
     kept.sort(key=lambda d: d["checked_date"], reverse=True)
     return kept
+
+
+def check_photos(deals, docs):
+    """올라가 있는 특가의 상품 사진 파일이 docs 폴더에 실제로 있는지 본다."""
+    for deal in deals:
+        if deal.get("image") and not deal["is_ended"] and not (Path(docs) / deal["image"]).is_file():
+            raise BuildError(f"{deal['id']}: 상품 사진 파일이 없어요: {deal['image']}")
 
 
 def korean_date(day):
@@ -148,8 +158,14 @@ def _tag(deal, lead, preview):
         embed = '<div class="embed is-placeholder">쿠팡이 보여 주는 상품 사진 자리</div>'
         href = "#"
     else:
-        embed = f'<div class="embed">{deal["embed"]}</div>' if deal.get("embed") else ""
         href = _text(deal["link"])
+        if deal.get("image"):
+            embed = (
+                f'<a class="photo" href="{href}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url">'
+                f'<img src="{_text(deal["image"])}" alt="{_text(deal["title"])}" loading="lazy"></a>'
+            )
+        else:
+            embed = f'<div class="embed">{deal["embed"]}</div>' if deal.get("embed") else ""
     short = ""
     if deal.get("short_url"):
         short = (
@@ -360,6 +376,8 @@ h2{margin:0 0 16px;padding-bottom:8px;border-bottom:4px solid var(--ink);font-fa
 
 .embed{margin:0 0 14px}
 .embed img{max-width:100%;height:auto}
+.photo{display:block;width:150px;margin:0 0 14px;border:2px solid var(--ink);border-radius:4px;background:#fff;overflow:hidden}
+.photo img{display:block;width:100%;height:auto}
 .embed iframe{max-width:100%;border:0}
 .embed.is-placeholder{padding:22px 12px;border:2px dashed var(--mute);border-radius:4px;background:rgba(255,255,255,.55);color:var(--mute);font-size:13px;text-align:center}
 
@@ -445,6 +463,8 @@ def main(argv=None):
         site = json.loads((ROOT / "data" / "site.json").read_text("utf-8"))
         raw = json.loads((ROOT / "data" / source).read_text("utf-8"))["deals"]
         deals = prepare_deals(raw, today)
+        if not args.preview:
+            check_photos(deals, out.parent)
         page = render(site, deals, today, args.preview)
     except BuildError as problem:
         print(f"만들지 못했어요: {problem}", file=sys.stderr)
