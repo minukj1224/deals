@@ -12,7 +12,12 @@
       "reason": "같은 양의 두 상품보다 20% 넘게 싸요.",
       "checked": "2026-12-29",
       "link": "https://link.coupang.com/a/jRU0mH3ZEy",
-      "embed": "<iframe src=\"https://coupa.ng/csiFOd\" width=\"120\" height=\"240\" frameborder=\"0\" scrolling=\"no\" referrerpolicy=\"unsafe-url\"></iframe>"
+      "embed": "<iframe src=\"https://coupa.ng/csiFOd\" width=\"120\" height=\"240\" frameborder=\"0\" scrolling=\"no\" referrerpolicy=\"unsafe-url\"></iframe>",
+      "watch": {
+        "keyword": "블루무역 배수구 거름망",
+        "line": "블루무역 배수구 거름망, 500개입, 1세트",
+        "price_when_added": 3500
+      }
     }
   ]
 }
