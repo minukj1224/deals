@@ -1,0 +1,220 @@
+"""build.py가 지켜야 할 규칙을 확인한다. 실행: python3 -m unittest -v"""
+
+import datetime as dt
+import unittest
+
+import build
+
+TODAY = dt.date(2026, 12, 29)
+
+SITE = {
+    "name": "살까 말까 특가",
+    "intro": "소개 글",
+    "disclosure": "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+    "channel_name": "채널",
+    "channel_url": "https://www.youtube.com/@example",
+    "deals_link": "",
+    "deals_link_label": "쿠팡 오늘의 특가 보기",
+    "banner": "",
+}
+
+
+def deal(**changes):
+    item = {
+        "id": "d1",
+        "title": "물티슈 100매 10팩",
+        "verdict": "buy",
+        "price": "9,900원",
+        "unit_price": "1장당 9.9원",
+        "compare": "비슷한 상품 3개는 1장당 13~16원이에요.",
+        "reason": "개당 가격이 뚜렷하게 싸요.",
+        "checked": "2026-12-29",
+        "link": "https://link.coupang.com/a/abc",
+        "from_short": True,
+    }
+    item.update(changes)
+    return item
+
+
+class CoupangLinkTest(unittest.TestCase):
+    def test_partners_short_link_is_accepted(self):
+        self.assertTrue(build.coupang_url_ok("https://link.coupang.com/a/abc"))
+
+    def test_coupa_ng_link_is_accepted(self):
+        self.assertTrue(build.coupang_url_ok("https://coupa.ng/abc"))
+
+    def test_host_that_only_starts_with_coupang_is_rejected(self):
+        self.assertFalse(build.coupang_url_ok("https://coupang.com.example.org/a"))
+
+    def test_host_that_only_ends_with_coupang_letters_is_rejected(self):
+        self.assertFalse(build.coupang_url_ok("https://notcoupang.com/a"))
+
+    def test_plain_http_link_is_rejected(self):
+        self.assertFalse(build.coupang_url_ok("http://link.coupang.com/a/abc"))
+
+
+class EmbedCodeTest(unittest.TestCase):
+    def test_partners_image_link_code_is_accepted(self):
+        build.check_embed(
+            '<a href="https://link.coupang.com/a/abc" target="_blank" referrerpolicy="unsafe-url">'
+            '<img src="https://img1a.coupangcdn.com/image/x.jpg" alt="상품" width="120" height="240"></a>'
+        )
+
+    def test_dynamic_banner_code_is_accepted(self):
+        build.check_embed(
+            '<script src="https://ads-partners.coupang.com/g.js"></script>\n'
+            '<script>\n    new PartnersCoupang.G({"id":1,"template":"carousel","trackingCode":"AF1","width":"680","height":"140"});\n</script>'
+        )
+
+    def test_script_from_another_site_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed('<script src="https://example.org/x.js"></script>')
+
+    def test_protocol_relative_address_to_another_site_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed('<img src="//example.org/x.png">')
+
+    def test_inline_script_other_than_banner_call_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed("<script>document.title = 'x'</script>")
+
+    def test_event_handler_attribute_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed(
+                '<a href="https://link.coupang.com/a/abc" onclick="steal()">x</a>'
+            )
+
+    def test_javascript_address_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed('<a href="javascript:alert(1)">x</a>')
+
+    def test_frame_with_inline_document_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed('<iframe srcdoc="<p>x</p>"></iframe>')
+
+    def test_tag_outside_the_allowed_set_is_rejected(self):
+        with self.assertRaises(build.BuildError):
+            build.check_embed('<form><input name="q"></form>')
+
+
+class DealRulesTest(unittest.TestCase):
+    def test_deal_that_ended_yesterday_is_dropped(self):
+        kept = build.prepare_deals([deal(ends="2026-12-28")], TODAY)
+        self.assertEqual(kept, [])
+
+    def test_deal_that_ends_today_is_kept(self):
+        kept = build.prepare_deals([deal(ends="2026-12-29")], TODAY)
+        self.assertEqual([d["id"] for d in kept], ["d1"])
+
+    def test_deal_without_end_date_is_kept(self):
+        kept = build.prepare_deals([deal()], TODAY)
+        self.assertEqual(len(kept), 1)
+
+    def test_missing_reason_fails_and_names_the_deal(self):
+        broken = deal()
+        del broken["reason"]
+        with self.assertRaises(build.BuildError) as caught:
+            build.prepare_deals([broken], TODAY)
+        self.assertIn("d1", str(caught.exception))
+
+    def test_unknown_verdict_fails(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(verdict="maybe")], TODAY)
+
+    def test_link_to_another_site_fails(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(link="https://example.org/p/1")], TODAY)
+
+    def test_short_address_must_be_youtube(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(short_url="https://example.org/v")], TODAY)
+
+    def test_two_deals_with_same_id_fail(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(), deal()], TODAY)
+
+    def test_newest_checked_deal_comes_first(self):
+        kept = build.prepare_deals(
+            [deal(id="old", checked="2026-12-27"), deal(id="new", checked="2026-12-29")],
+            TODAY,
+        )
+        self.assertEqual([d["id"] for d in kept], ["new", "old"])
+
+
+class PageTest(unittest.TestCase):
+    def page(self, deals=(), site=SITE, preview=False):
+        return build.render(site, build.prepare_deals(list(deals), TODAY), TODAY, preview)
+
+    def test_page_without_deals_still_shows_disclosure(self):
+        self.assertIn(SITE["disclosure"], self.page())
+
+    def test_page_without_deals_says_nothing_is_posted_yet(self):
+        self.assertIn("아직 올린 특가가 없어요", self.page())
+
+    def test_site_without_commission_wording_fails(self):
+        site = dict(SITE, disclosure="좋은 상품을 소개합니다.")
+        with self.assertRaises(build.BuildError):
+            self.page(site=site)
+
+    def test_title_markup_is_shown_as_text(self):
+        html = self.page([deal(title="<b>굵게</b>")])
+        self.assertIn("&lt;b&gt;굵게&lt;/b&gt;", html)
+        self.assertNotIn("<b>굵게</b>", html)
+
+    def test_first_short_deal_is_the_yellow_lead_label(self):
+        html = self.page([deal(id="a"), deal(id="b", checked="2026-12-28")])
+        self.assertEqual(html.count('class="tag is-lead"'), 1)
+        self.assertLess(html.index('id="deal-a"'), html.index('id="deal-b"'))
+        self.assertIn('class="tag is-lead" id="deal-a"', html)
+
+    def test_buy_verdict_shows_buy_stamp(self):
+        html = self.page([deal(verdict="buy")])
+        self.assertIn('<p class="stamp stamp-buy">사세요</p>', html)
+
+    def test_wait_verdict_shows_wait_stamp_and_no_buy_stamp(self):
+        html = self.page([deal(verdict="wait")])
+        self.assertIn('<p class="stamp stamp-wait">기다리<br>세요</p>', html)
+        self.assertNotIn('<p class="stamp stamp-buy">', html)
+
+    def test_deal_link_goes_to_the_given_coupang_address(self):
+        html = self.page([deal(link="https://link.coupang.com/a/xyz")])
+        self.assertIn('href="https://link.coupang.com/a/xyz"', html)
+
+    def test_end_date_is_written_in_korean(self):
+        html = self.page([deal(ends="2027-01-04")])
+        self.assertIn("1월 4일까지", html)
+
+    def test_live_page_has_no_preview_notice(self):
+        self.assertNotIn("미리보기입니다", self.page([deal()]))
+
+    def test_preview_page_says_it_is_a_preview(self):
+        self.assertIn("미리보기입니다", self.page([deal(sample=True)], preview=True))
+
+    def test_preview_page_does_not_link_out_to_coupang(self):
+        html = self.page([deal(sample=True)], preview=True)
+        self.assertNotIn('href="https://link.coupang.com', html)
+
+    def test_live_page_refuses_example_deals(self):
+        with self.assertRaises(build.BuildError):
+            self.page([deal(sample=True)])
+
+    def test_week_section_is_left_out_when_it_has_no_deals(self):
+        self.assertNotIn("이번 주 특가", self.page([deal(from_short=True)]))
+
+    def test_deal_not_from_a_short_goes_under_this_week(self):
+        html = self.page([deal(from_short=False)])
+        self.assertIn("이번 주 특가", html)
+
+    def test_banner_code_from_another_site_fails(self):
+        site = dict(SITE, banner='<script src="https://example.org/x.js"></script>')
+        with self.assertRaises(build.BuildError):
+            self.page(site=site)
+
+
+class KoreanDateTest(unittest.TestCase):
+    def test_date_is_written_as_month_and_day(self):
+        self.assertEqual(build.korean_date(dt.date(2027, 1, 4)), "1월 4일")
+
+
+if __name__ == "__main__":
+    unittest.main()

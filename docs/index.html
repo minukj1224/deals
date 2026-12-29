@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>살까 말까 특가</title>
+<meta name="description" content="쇼츠에 나온 특가를 개당 가격으로 계산해서 도장으로 알려 드려요.">
+<meta property="og:title" content="살까 말까 특가">
+<meta property="og:description" content="쇼츠에 나온 특가를 개당 가격으로 계산해서 도장으로 알려 드려요.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23FFDD00' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23D7261E' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#000;
+  --paper:#fff;
+  --shelf:#ECEEF1;
+  --label:#FFDD00;
+  --stamp:#D7261E;
+  --mute:#474C55;
+  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--shelf);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px}
+
+.notice{margin:0;background:var(--ink);color:#fff;font-size:13px;line-height:1.5}
+.notice span,.preview span{display:block;max-width:480px;margin:0 auto;padding:10px 16px}
+.preview{margin:0;background:var(--paper);border-bottom:2px dashed var(--ink);font-size:13px;line-height:1.5}
+
+.mast{padding-top:28px}
+.mast h1{margin:0 0 10px;font-family:var(--display);font-weight:400;font-size:clamp(40px,13vw,58px);line-height:1.05}
+.mast p{margin:0;font-size:15px}
+.mast .asof{margin-top:4px;font-size:13px;color:var(--mute)}
+
+section{margin-top:36px}
+h2{margin:0 0 16px;padding-bottom:8px;border-bottom:4px solid var(--ink);font-family:var(--display);font-weight:400;font-size:26px;line-height:1.2}
+.note,.empty{margin:0 0 14px;font-size:15px}
+
+.tag{position:relative;margin:0 0 18px;padding:18px 16px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:6px}
+.tag.is-lead{background:var(--label)}
+.tag[hidden]{display:none}
+.tag h3{margin:0 86px 8px 0;font-size:17px;font-weight:700;line-height:1.4}
+.tag.is-lead h3{margin-right:108px}
+.price{margin:0 0 12px;font-family:var(--display);font-size:44px;line-height:1}
+.tag.is-lead .price{font-size:66px}
+.price small{margin-left:2px;font-size:.45em}
+.unit{display:inline-flex;margin:0 0 12px;border:2px solid var(--ink);background:var(--paper);font-size:15px;line-height:1.5}
+.unit dt{padding:3px 8px;background:var(--ink);color:#fff;font-weight:500}
+.unit dd{margin:0;padding:3px 10px;font-weight:700}
+.compare{margin:0 0 2px;font-size:15px}
+.reason{margin:0 0 14px;font-size:15px;font-weight:700}
+.meta{margin:10px 0 0;font-size:13px}
+.more{margin:6px 0 0;font-size:13px}
+
+.stamp{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:74px;height:74px;margin:0;border:3px solid currentColor;border-radius:50%;color:var(--stamp);font-family:var(--display);font-size:22px;line-height:1.05;text-align:center;transform:rotate(-11deg)}
+.stamp::before{content:"";position:absolute;inset:4px;border:1.5px solid currentColor;border-radius:50%}
+.stamp-wait{color:var(--ink);font-size:19px}
+.tag.is-lead .stamp{width:96px;height:96px;font-size:30px;animation:thunk .42s cubic-bezier(.2,.9,.3,1) .35s both}
+.tag.is-lead .stamp-wait{font-size:25px}
+@keyframes thunk{
+  0%{opacity:0;transform:rotate(-11deg) scale(1.8)}
+  55%{opacity:1;transform:rotate(-11deg) scale(.94)}
+  100%{opacity:1;transform:rotate(-11deg) scale(1)}
+}
+@media (prefers-reduced-motion:reduce){.tag.is-lead .stamp{animation:none}}
+
+.embed{margin:0 0 14px}
+.embed img{max-width:100%;height:auto}
+.embed iframe{max-width:100%;border:0}
+.embed.is-placeholder{padding:22px 12px;border:2px dashed var(--mute);border-radius:4px;background:rgba(255,255,255,.55);color:var(--mute);font-size:13px;text-align:center}
+
+.go{display:block;padding:15px 12px;background:var(--ink);border:3px solid var(--ink);border-radius:4px;color:#fff;font-family:var(--display);font-size:20px;line-height:1;text-align:center;text-decoration:none}
+.go:hover{background:var(--stamp);border-color:var(--stamp)}
+.go-line{background:var(--paper);color:var(--ink)}
+.go-line:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.rules{margin:0;padding:0;list-style:none;font-size:15px}
+.rules li{position:relative;margin:0 0 8px;padding-left:18px}
+.rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--ink)}
+
+.foot{margin-top:40px;padding-top:16px;padding-bottom:40px;font-size:13px}
+.foot p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<p class="notice"><span>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
+
+<header class="wrap mast">
+<h1>살까 말까 특가</h1>
+<p>쇼츠에 나온 특가를 개당 가격으로 계산해서 도장으로 알려 드려요.</p>
+<p class="asof">12월 29일에 마지막으로 고쳤어요.</p>
+</header>
+<main class="wrap">
+<section data-list="shorts">
+<h2>쇼츠에 나온 특가</h2>
+
+<p class="empty">아직 올린 특가가 없어요. 쇼츠에서 다룬 특가를 계산해서 곧 올릴게요.</p>
+</section>
+<section>
+<h2>이렇게 판정해요</h2>
+<ul class="rules">
+<li>표시된 할인율은 보지 않아요. 기준 가격을 어떻게 잡느냐에 따라 달라져서요.</li>
+<li>개당, 100g당 가격으로 바꿔서 비슷한 상품 두세 개와 비교해요.</li>
+<li>뚜렷하게 쌀 때만 사세요 도장을 찍고, 아니면 기다리세요 도장을 찍어요.</li>
+</ul>
+</section>
+</main>
+<footer class="wrap foot">
+<p>직접 써 본 후기가 아니라 가격을 계산해 본 결과예요. 가격과 재고는 언제든 바뀔 수 있어요.</p>
+<p>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<p>쇼츠는 유튜브 <a href="https://www.youtube.com/@ShortCutFactory-t6e" target="_blank" rel="noopener">ShortCut Factory</a> 채널에서 볼 수 있어요.</p>
+</footer>
+<script>
+(function(){
+  var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+  var lists=document.querySelectorAll('[data-list]');
+  for(var i=0;i<lists.length;i++){
+    var tags=lists[i].querySelectorAll('.tag'),live=[];
+    for(var j=0;j<tags.length;j++){
+      var ends=tags[j].getAttribute('data-ends');
+      if(ends&&ends<today){tags[j].hidden=true;tags[j].classList.remove('is-lead');}
+      else live.push(tags[j]);
+    }
+    if(lists[i].getAttribute('data-list')==='shorts'&&live.length&&!lists[i].querySelector('.tag.is-lead')){
+      live[0].classList.add('is-lead');
+    }
+    var empty=lists[i].querySelector('.empty');
+    if(empty&&!live.length)empty.hidden=false;
+  }
+})();
+</script>
+</body>
+</html>

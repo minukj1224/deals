@@ -1,0 +1,60 @@
+{
+  "deals": [
+    {
+      "id": "example-wipes",
+      "sample": true,
+      "from_short": true,
+      "title": "물티슈 100매 10팩 (예시)",
+      "verdict": "buy",
+      "price": "9,900원",
+      "unit_price": "1장당 9.9원",
+      "compare": "비슷한 상품 3개는 1장당 13~16원이에요.",
+      "reason": "1장당 가격이 비슷한 상품보다 뚜렷하게 싸요.",
+      "checked": "2026-12-29",
+      "ends": "2027-01-04",
+      "link": "https://link.coupang.com/a/example",
+      "short_url": "https://www.youtube.com/shorts/example"
+    },
+    {
+      "id": "example-tissue",
+      "sample": true,
+      "from_short": true,
+      "title": "두루마리 휴지 30롤 (예시)",
+      "verdict": "wait",
+      "price": "15,800원",
+      "unit_price": "1롤당 527원",
+      "compare": "비슷한 상품 3개는 1롤당 480~620원이에요.",
+      "reason": "할인율은 크게 적혀 있지만 비슷한 상품과 차이가 없어요.",
+      "checked": "2026-12-28",
+      "ends": "2027-01-02",
+      "link": "https://link.coupang.com/a/example"
+    },
+    {
+      "id": "example-water",
+      "sample": true,
+      "from_short": true,
+      "title": "생수 2L 12병 (예시)",
+      "verdict": "buy",
+      "price": "5,980원",
+      "unit_price": "1병당 498원",
+      "compare": "비슷한 상품 3개는 1병당 590~700원이에요.",
+      "reason": "평소에도 싼 편인데 이번 주에 더 내려갔어요.",
+      "checked": "2026-12-27",
+      "link": "https://link.coupang.com/a/example"
+    },
+    {
+      "id": "example-detergent",
+      "sample": true,
+      "from_short": false,
+      "title": "주방세제 1L 3개 (예시)",
+      "verdict": "buy",
+      "price": "8,400원",
+      "unit_price": "100mL당 280원",
+      "compare": "비슷한 상품 3개는 100mL당 350~420원이에요.",
+      "reason": "용량으로 따지면 비슷한 상품보다 싸요.",
+      "checked": "2026-12-29",
+      "ends": "2026-12-31",
+      "link": "https://link.coupang.com/a/example"
+    }
+  ]
+}
