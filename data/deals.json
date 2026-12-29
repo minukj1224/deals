@@ -97,6 +97,26 @@
         "price_when_added": 2970
       },
       "ended": true
+    },
+    {
+      "id": "actz-perfect-deepclean-3300-4",
+      "no": 6,
+      "from_short": true,
+      "title": "액츠 퍼펙트 딥클린 액상세제 프레시 민트향 본품 3.3L 4개",
+      "verdict": "buy",
+      "price": "25,970원",
+      "unit_label": "1통당",
+      "unit_price": "6,493원",
+      "compare": "같은 세제를 1통만 사면 10,570원, 2통 묶음은 1통에 9,750원이에요. 8통 묶음은 1통에 6,306원으로 조금 더 싸요. 다른 브랜드 세제는 같은 양에 3,630원부터 있어요.",
+      "reason": "이 세제를 쓰던 분에게는 싼 값이에요. 더 싼 다른 브랜드도 있어요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jR5G8CP7gO",
+      "image": "img/006.jpg",
+      "watch": {
+        "keyword": "액츠 퍼펙트 딥클린 액상세제 프레시 민트향 본품 3.3L",
+        "line": "액츠 퍼펙트 딥클린 액상세제 프레시 민트향 본품, 3.3L, 4개",
+        "price_when_added": 25970
+      }
     }
   ]
 }
