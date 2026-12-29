@@ -13,7 +13,8 @@
       "checked": "2026-12-29",
       "ends": "2027-01-04",
       "link": "https://link.coupang.com/a/example",
-      "short_url": "https://www.youtube.com/shorts/example"
+      "short_url": "https://www.youtube.com/shorts/example",
+      "no": 5
     },
     {
       "id": "example-tissue",
@@ -27,7 +28,8 @@
       "reason": "할인율은 크게 적혀 있지만 비슷한 상품과 차이가 없어요.",
       "checked": "2026-12-28",
       "ends": "2027-01-02",
-      "link": "https://link.coupang.com/a/example"
+      "link": "https://link.coupang.com/a/example",
+      "no": 4
     },
     {
       "id": "example-water",
@@ -40,7 +42,8 @@
       "compare": "비슷한 상품 3개는 1병당 590~700원이에요.",
       "reason": "평소에도 싼 편인데 이번 주에 더 내려갔어요.",
       "checked": "2026-12-27",
-      "link": "https://link.coupang.com/a/example"
+      "link": "https://link.coupang.com/a/example",
+      "no": 3
     },
     {
       "id": "example-detergent",
@@ -54,6 +57,22 @@
       "reason": "용량으로 따지면 비슷한 상품보다 싸요.",
       "checked": "2026-12-29",
       "ends": "2026-12-31",
+      "link": "https://link.coupang.com/a/example",
+      "no": 2
+    },
+    {
+      "id": "example-towel",
+      "no": 1,
+      "sample": true,
+      "from_short": true,
+      "title": "키친타월 200매 6롤 (예시)",
+      "verdict": "buy",
+      "price": "7,900원",
+      "unit_price": "1롤당 1,317원",
+      "compare": "비슷한 상품 3개는 1롤당 1,500~1,800원이에요.",
+      "reason": "1롤당 가격이 비슷한 상품보다 쌌어요.",
+      "checked": "2026-12-22",
+      "ends": "2026-12-26",
       "link": "https://link.coupang.com/a/example"
     }
   ]

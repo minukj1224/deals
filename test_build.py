@@ -22,6 +22,7 @@ SITE = {
 def deal(**changes):
     item = {
         "id": "d1",
+        "no": 1,
         "title": "물티슈 100매 10팩",
         "verdict": "buy",
         "price": "9,900원",
@@ -98,17 +99,40 @@ class EmbedCodeTest(unittest.TestCase):
 
 
 class DealRulesTest(unittest.TestCase):
-    def test_deal_that_ended_yesterday_is_dropped(self):
-        kept = build.prepare_deals([deal(ends="2026-12-28")], TODAY)
-        self.assertEqual(kept, [])
+    def test_deal_that_ended_yesterday_is_marked_ended(self):
+        deals = build.prepare_deals([deal(ends="2026-12-28")], TODAY)
+        self.assertTrue(deals[0]["is_ended"])
 
-    def test_deal_that_ends_today_is_kept(self):
-        kept = build.prepare_deals([deal(ends="2026-12-29")], TODAY)
-        self.assertEqual([d["id"] for d in kept], ["d1"])
+    def test_deal_that_ends_today_is_still_live(self):
+        deals = build.prepare_deals([deal(ends="2026-12-29")], TODAY)
+        self.assertFalse(deals[0]["is_ended"])
 
-    def test_deal_without_end_date_is_kept(self):
-        kept = build.prepare_deals([deal()], TODAY)
-        self.assertEqual(len(kept), 1)
+    def test_deal_without_end_date_is_live(self):
+        deals = build.prepare_deals([deal()], TODAY)
+        self.assertFalse(deals[0]["is_ended"])
+
+    def test_deal_taken_down_by_hand_is_marked_ended(self):
+        deals = build.prepare_deals([deal(ended=True)], TODAY)
+        self.assertTrue(deals[0]["is_ended"])
+
+    def test_deal_without_number_fails_and_names_the_deal(self):
+        broken = deal()
+        del broken["no"]
+        with self.assertRaises(build.BuildError) as caught:
+            build.prepare_deals([broken], TODAY)
+        self.assertIn("d1", str(caught.exception))
+
+    def test_number_zero_fails(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(no=0)], TODAY)
+
+    def test_number_written_as_text_fails(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(no="3")], TODAY)
+
+    def test_two_deals_with_same_number_fail(self):
+        with self.assertRaises(build.BuildError):
+            build.prepare_deals([deal(id="a", no=4), deal(id="b", no=4)], TODAY)
 
     def test_missing_reason_fails_and_names_the_deal(self):
         broken = deal()
@@ -131,11 +155,11 @@ class DealRulesTest(unittest.TestCase):
 
     def test_two_deals_with_same_id_fail(self):
         with self.assertRaises(build.BuildError):
-            build.prepare_deals([deal(), deal()], TODAY)
+            build.prepare_deals([deal(no=1), deal(no=2)], TODAY)
 
     def test_newest_checked_deal_comes_first(self):
         kept = build.prepare_deals(
-            [deal(id="old", checked="2026-12-27"), deal(id="new", checked="2026-12-29")],
+            [deal(id="old", no=1, checked="2026-12-27"), deal(id="new", no=2, checked="2026-12-29")],
             TODAY,
         )
         self.assertEqual([d["id"] for d in kept], ["new", "old"])
@@ -162,10 +186,36 @@ class PageTest(unittest.TestCase):
         self.assertNotIn("<b>굵게</b>", html)
 
     def test_first_short_deal_is_the_yellow_lead_label(self):
-        html = self.page([deal(id="a"), deal(id="b", checked="2026-12-28")])
+        html = self.page([deal(id="a", no=5), deal(id="b", no=3, checked="2026-12-28")])
         self.assertEqual(html.count('class="tag is-lead"'), 1)
-        self.assertLess(html.index('id="deal-a"'), html.index('id="deal-b"'))
-        self.assertIn('class="tag is-lead" id="deal-a"', html)
+        self.assertLess(html.index('id="no-5"'), html.index('id="no-3"'))
+        self.assertIn('class="tag is-lead" id="no-5"', html)
+
+    def test_number_is_shown_on_the_label(self):
+        self.assertIn('<p class="no">12번</p>', self.page([deal(no=12)]))
+
+    def test_label_can_be_reached_by_its_number(self):
+        self.assertIn('id="no-12"', self.page([deal(no=12)]))
+
+    def test_ended_deal_keeps_its_number_in_the_ended_list(self):
+        html = self.page([deal(no=7, ends="2026-12-20")])
+        self.assertIn("<li><b>7번</b> 물티슈 100매 10팩: 끝났어요.</li>", html)
+
+    def test_ended_deal_has_no_label_and_no_link(self):
+        html = self.page([deal(no=7, ends="2026-12-20", link="https://link.coupang.com/a/gone")])
+        self.assertNotIn('id="no-7"', html)
+        self.assertNotIn("link.coupang.com/a/gone", html)
+
+    def test_live_deal_with_end_date_has_a_hidden_ended_line_ready(self):
+        html = self.page([deal(no=7, ends="2027-01-04")])
+        self.assertIn('<li data-for="no-7" hidden><b>7번</b> 물티슈 100매 10팩: 끝났어요.</li>', html)
+
+    def test_ended_section_is_left_out_when_no_deal_can_end(self):
+        self.assertNotIn("끝난 특가", self.page([deal(no=7)]))
+
+    def test_page_with_only_ended_deals_says_nothing_is_posted(self):
+        html = self.page([deal(no=7, ends="2026-12-20")])
+        self.assertIn('<p class="empty">아직 올린 특가가 없어요', html)
 
     def test_buy_verdict_shows_buy_stamp(self):
         html = self.page([deal(verdict="buy")])

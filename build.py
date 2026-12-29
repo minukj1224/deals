@@ -28,6 +28,7 @@ STAMPS = {
     "buy": '<p class="stamp stamp-buy">사세요</p>',
     "wait": '<p class="stamp stamp-wait">기다리<br>세요</p>',
 }
+ENDED_SHOWN = 20
 EMBED_TAGS = {"a", "img", "iframe", "script", "div", "span", "p", "br"}
 BANNER_CALL = re.compile(r"new PartnersCoupang\.G\(\{[^<>()]*\}\);?")
 
@@ -77,8 +78,13 @@ def _date(value, field, deal_id):
 
 
 def prepare_deals(raw, today):
-    """자료를 검사하고, 끝난 특가를 빼고, 최근에 확인한 순서로 돌려준다."""
+    """자료를 검사하고, 끝난 특가에 표시를 하고, 최근에 확인한 순서로 돌려준다.
+
+    번호(no)는 쇼츠에서 "몇 번"이라고 부르는 이름이라 한 번 쓰면 다시 쓰지 않는다.
+    그래서 끝난 특가도 자료에서 지우지 않고 남겨 둔다.
+    """
     seen = set()
+    numbers = set()
     kept = []
     for item in raw:
         deal_id = str(item.get("id") or "(id 없음)")
@@ -88,6 +94,12 @@ def prepare_deals(raw, today):
         if deal_id in seen:
             raise BuildError(f"{deal_id}: 같은 id가 두 번 나와요.")
         seen.add(deal_id)
+        number = item.get("no")
+        if type(number) is not int or number < 1:
+            raise BuildError(f"{deal_id}: no는 1 이상의 숫자여야 해요.")
+        if number in numbers:
+            raise BuildError(f"{deal_id}: {number}번은 이미 쓴 번호예요.")
+        numbers.add(number)
         if item["verdict"] not in STAMPS:
             raise BuildError(f"{deal_id}: verdict는 buy 또는 wait여야 해요.")
         if not coupang_url_ok(item["link"]):
@@ -102,8 +114,7 @@ def prepare_deals(raw, today):
         deal = dict(item)
         deal["checked_date"] = _date(item["checked"], "checked", deal_id)
         deal["ends_date"] = _date(item["ends"], "ends", deal_id) if item.get("ends") else None
-        if deal["ends_date"] and deal["ends_date"] < today:
-            continue
+        deal["is_ended"] = bool(item.get("ended")) or bool(deal["ends_date"] and deal["ends_date"] < today)
         kept.append(deal)
     kept.sort(key=lambda d: d["checked_date"], reverse=True)
     return kept
@@ -122,10 +133,6 @@ def _price(value):
     if match:
         return f"{_text(match.group(1))}<small>{match.group(2)}</small>"
     return _text(value)
-
-
-def _slug(value):
-    return re.sub(r"[^A-Za-z0-9_-]", "-", str(value))
 
 
 def _tag(deal, lead, preview):
@@ -149,8 +156,9 @@ def _tag(deal, lead, preview):
             f'<p class="more"><a href="{_text(deal["short_url"])}" target="_blank" rel="noopener">'
             "이 특가를 다룬 쇼츠 보기</a></p>"
         )
-    return f"""<article class="{cls}" id="deal-{_slug(deal['id'])}"{ends_attr}>
+    return f"""<article class="{cls}" id="no-{deal['no']}"{ends_attr}>
 {STAMPS[deal['verdict']]}
+<p class="no">{deal['no']}번</p>
 <h3>{_text(deal['title'])}</h3>
 <p class="price">{_price(deal['price'])}</p>
 <dl class="unit"><dt>단위가격</dt><dd>{_text(deal['unit_price'])}</dd></dl>
@@ -170,6 +178,28 @@ def _list_section(key, heading, deals, empty_text, preview, lead_first):
 <h2>{heading}</h2>
 {tags}
 <p class="empty"{hidden}>{empty_text}</p>
+</section>"""
+
+
+def _ended_section(live, ended):
+    """끝난 특가를 번호와 함께 남긴다. 쇼츠를 늦게 본 사람이 번호를 찾을 수 있게."""
+    lines = [
+        f"<li><b>{d['no']}번</b> {_text(d['title'])}: 끝났어요.</li>"
+        for d in sorted(ended, key=lambda d: d["no"], reverse=True)[:ENDED_SHOWN]
+    ]
+    waiting = [
+        f'<li data-for="no-{d["no"]}" hidden><b>{d["no"]}번</b> {_text(d["title"])}: 끝났어요.</li>'
+        for d in live
+        if d["ends_date"]
+    ]
+    if not lines and not waiting:
+        return ""
+    hidden = "" if lines else " hidden"
+    return f"""<section data-ended{hidden}>
+<h2>끝난 특가</h2>
+<ul class="ended">
+{chr(10).join(lines + waiting)}
+</ul>
 </section>"""
 
 
@@ -212,8 +242,10 @@ def render(site, deals, today, preview=False):
     if channel_url and not _host_ok(channel_url, YOUTUBE_HOSTS):
         raise BuildError("site.json: channel_url이 유튜브 주소가 아니에요.")
 
-    shorts = [d for d in deals if d.get("from_short")]
-    week = [d for d in deals if not d.get("from_short")]
+    live = [d for d in deals if not d["is_ended"]]
+    ended = [d for d in deals if d["is_ended"]]
+    shorts = [d for d in live if d.get("from_short")]
+    week = [d for d in live if not d.get("from_short")]
     sections = [
         _list_section(
             "shorts",
@@ -228,6 +260,7 @@ def render(site, deals, today, preview=False):
         sections.append(
             _list_section("week", "이번 주 특가", week, "지금은 올라온 특가가 없어요.", preview, lead_first=False)
         )
+    sections.append(_ended_section(live, ended))
     sections.append(_more_section(site, preview))
 
     channel = ""
@@ -297,6 +330,9 @@ h2{margin:0 0 16px;padding-bottom:8px;border-bottom:4px solid var(--ink);font-fa
 .tag{position:relative;margin:0 0 18px;padding:18px 16px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:6px}
 .tag.is-lead{background:var(--label)}
 .tag[hidden]{display:none}
+.tag:target{outline:4px solid var(--stamp);outline-offset:3px}
+.no{display:inline-block;margin:0 0 10px;padding:4px 10px 3px;background:var(--ink);color:#fff;font-family:var(--display);font-size:20px;line-height:1.1}
+.tag.is-lead .no{font-size:26px}
 .tag h3{margin:0 86px 8px 0;font-size:17px;font-weight:700;line-height:1.4}
 .tag.is-lead h3{margin-right:108px}
 .price{margin:0 0 12px;font-family:var(--display);font-size:44px;line-height:1}
@@ -336,6 +372,10 @@ h2{margin:0 0 16px;padding-bottom:8px;border-bottom:4px solid var(--ink);font-fa
 .rules li{position:relative;margin:0 0 8px;padding-left:18px}
 .rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--ink)}
 
+.ended{margin:0;padding:0;list-style:none;font-size:15px}
+.ended li{margin:0 0 6px;color:var(--mute)}
+.ended b{font-family:var(--display);font-weight:400;color:var(--ink);margin-right:4px}
+
 .foot{margin-top:40px;padding-top:16px;padding-bottom:40px;font-size:13px}
 .foot p{margin:0 0 6px}
 </style>
@@ -372,7 +412,11 @@ $channel
     var tags=lists[i].querySelectorAll('.tag'),live=[];
     for(var j=0;j<tags.length;j++){
       var ends=tags[j].getAttribute('data-ends');
-      if(ends&&ends<today){tags[j].hidden=true;tags[j].classList.remove('is-lead');}
+      if(ends&&ends<today){
+        tags[j].hidden=true;tags[j].classList.remove('is-lead');
+        var line=document.querySelector('[data-for="'+tags[j].id+'"]');
+        if(line){line.hidden=false;document.querySelector('[data-ended]').hidden=false;}
+      }
       else live.push(tags[j]);
     }
     if(lists[i].getAttribute('data-list')==='shorts'&&live.length&&!lists[i].querySelector('.tag.is-lead')){
@@ -407,7 +451,8 @@ def main(argv=None):
         return 1
     out.parent.mkdir(exist_ok=True)
     out.write_text(page, "utf-8")
-    print(f"{out.relative_to(ROOT)} 을 만들었어요. 특가 {len(deals)}개.")
+    live = sum(1 for d in deals if not d["is_ended"])
+    print(f"{out.relative_to(ROOT)} 을 만들었어요. 올라간 특가 {live}개, 끝난 특가 {len(deals) - live}개.")
     return 0
 
 
