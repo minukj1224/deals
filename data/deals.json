@@ -1,3 +1,18 @@
 {
-  "deals": []
+  "deals": [
+    {
+      "id": "blue-sink-filter-500",
+      "no": 1,
+      "from_short": true,
+      "title": "블루무역 배수구 거름망 500개입",
+      "verdict": "buy",
+      "price": "3,500원",
+      "unit_price": "1개당 7원",
+      "compare": "같은 500개입 거름망 두 가지는 1개당 약 9원이에요.",
+      "reason": "같은 양의 두 상품보다 20% 넘게 싸요.",
+      "checked": "2026-12-29",
+      "link": "https://link.coupang.com/a/jRU0mH3ZEy",
+      "embed": "<iframe src=\"https://coupa.ng/csiFOd\" width=\"120\" height=\"240\" frameborder=\"0\" scrolling=\"no\" referrerpolicy=\"unsafe-url\"></iframe>"
+    }
+  ]
 }
